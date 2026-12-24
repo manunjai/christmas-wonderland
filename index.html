@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d1b34" />
+    <meta
+      name="description"
+      content="A playable 3D Christmas Wonderland love story with flying Santa, grand parade, fireworks, wish lanterns, Museum of Us gallery, and a candlelit church ceremony."
+    />
+    <meta property="og:title" content="Christmas Wonderland — Our Snowy Night" />
+    <meta
+      property="og:description"
+      content="Explore our magical 3D snowy village, watch the Christmas parade, open 14 hidden love notes, visit our Museum of Us, and step inside a candlelit chapel."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8fab'/%3E%3Cstop offset='1' stop-color='%23b82942'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M32 56C16 44 6 34 6 22 6 13 13 8 21 8c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 5 15 14 0 12-10 22-26 34z'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Christmas Wonderland — Our Snowy Night</title>
+    <script type="module" crossorigin src="./assets/index-Dx2tvyNi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DZOLDtUO.css">
+  </head>
+  <body>
+    <canvas id="scene-canvas" aria-label="3D Christmas Wonderland"></canvas>
+    <div id="sky-flash"></div>
+
+    <!-- Teleport transition veil -->
+    <div id="teleport-veil">
+      <h2>Teleporting to the Candlelit Chapel…</h2>
+      <p>Every wish in the village has led us here.</p>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-brand glass">
+        <div class="brand-title">
+          <span id="hud-names">Kabir &amp; Aanya</span>
+        </div>
+        <div class="brand-meta">
+          <span class="pill-stat" id="hud-gifts">🎁 0/14</span>
+          <span class="pill-stat" id="hud-events">✨ 0/10</span>
+          <span id="hud-countdown">Dec 25 soon</span>
+        </div>
+      </div>
+
+      <div class="hud-top-actions">
+        <button id="btn-music" class="icon-btn" title="Toggle Music Box" aria-label="Toggle Music Box">
+          <i data-lucide="music"></i>
+        </button>
+        <button id="btn-letter" class="icon-btn" title="Sealed Love Letter" aria-label="Open Love Letter">
+          <i data-lucide="mail"></i>
+        </button>
+        <button id="btn-polaroid" class="icon-btn" title="Capture Polaroid" aria-label="Capture Polaroid Keepsake">
+          <i data-lucide="camera"></i>
+        </button>
+        <button id="btn-photos" class="icon-btn" title="Edit Museum Photos" aria-label="Edit Museum Photos">
+          <i data-lucide="image-plus"></i>
+        </button>
+        <button id="btn-share" class="icon-btn" title="Share Link" aria-label="Share on Social Media">
+          <i data-lucide="share-2"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast banner -->
+    <div id="toast" class="toast glass"></div>
+
+    <!-- Right-side Zoom + Events button -->
+    <aside class="hud-right">
+      <div class="zoom-group">
+        <button id="btn-zoom-in" class="zoom-btn" aria-label="Zoom in">+</button>
+        <button id="btn-zoom-out" class="zoom-btn" aria-label="Zoom out">−</button>
+      </div>
+      <button id="btn-events-toggle" class="events-toggle-btn" aria-label="Open Events Menu">
+        <i data-lucide="sparkles"></i>
+        <span>Events</span>
+        <span id="events-badge" class="events-badge">0/10</span>
+      </button>
+    </aside>
+
+    <!-- Collapsible Events Drawer -->
+    <section id="events-drawer" class="events-drawer" aria-label="Festive Events Menu">
+      <div class="drawer-header">
+        <h3>Festive Events &amp; Parade</h3>
+        <button id="btn-events-close" class="modal-close" style="position: static; width: 28px; height: 28px;" aria-label="Close Events Menu">✕</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Complete events to unlock Chapel</span>
+          <strong id="drawer-progress-text">0 / 10</strong>
+        </div>
+        <div class="progress-track">
+          <div id="drawer-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="events-list" class="events-scroll"></div>
+
+      <div class="drawer-footer">
+        <button id="btn-scene-museum" class="scene-switch-btn">
+          <i data-lucide="frame"></i>
+          <span>Enter Museum of Us</span>
+        </button>
+        <button id="btn-scene-church" class="scene-switch-btn gold">
+          <i data-lucide="heart"></i>
+          <span>Go to Chapel Ceremony</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Proximity prompt -->
+    <button id="prompt-chip" class="prompt-chip hidden"></button>
+
+    <!-- Bottom Controls -->
+    <footer id="hud-bottom" class="hud-bottom">
+      <div class="joystick-wrap">
+        <div id="joystick-base" class="joystick-base" aria-label="Movement Joystick">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+        <div class="joystick-hint">Joystick: walk · Drag: look</div>
+      </div>
+
+      <div class="quick-actions">
+        <button id="btn-parade" class="pill-btn gold-accent">
+          <i data-lucide="flag"></i>
+          <span>Parade</span>
+        </button>
+        <button id="btn-crackers" class="pill-btn accent">
+          <i data-lucide="sparkle"></i>
+          <span>Crackers</span>
+        </button>
+        <button id="btn-jog" class="pill-btn">Jog 2×</button>
+        <button id="btn-heart" class="pill-btn" aria-label="Heart burst hop">❤️</button>
+      </div>
+    </footer>
+
+    <!-- Church Ceremony Interactive Card -->
+    <div id="ceremony-card" class="ceremony-card hidden">
+      <div id="ceremony-eyebrow" class="eyebrow">Chapter I</div>
+      <h3 id="ceremony-title">Down the Candlelit Aisle</h3>
+      <p id="ceremony-text"></p>
+      <div class="ceremony-actions">
+        <button id="btn-ceremony-next" class="primary-btn gold">Continue</button>
+        <button id="btn-ceremony-exit" class="secondary-btn" style="width: auto; padding: 11px 14px;">Village</button>
+      </div>
+    </div>
+
+    <!-- Welcome Modal -->
+    <div id="modal-welcome" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="eyebrow">Christmas Eve · 2026</div>
+        <h2>Our 3D Christmas Wonderland</h2>
+        <p>
+          Walk hand-in-hand under the aurora, trigger the <strong>Grand Parade</strong> and festive events, open <strong>14 gift love notes</strong>, visit our <strong>Museum of Us</strong>, and finish the events to teleport into a candlelit <strong>Church Marriage Ceremony</strong>.
+        </p>
+        <div class="name-grid">
+          <div class="field">
+            <label for="input-name-a">Your Name</label>
+            <input id="input-name-a" type="text" value="Kabir" maxlength="16" />
+          </div>
+          <div class="field">
+            <label for="input-name-b">Her Name</label>
+            <input id="input-name-b" type="text" value="Aanya" maxlength="16" />
+          </div>
+        </div>
+        <button id="btn-begin" class="primary-btn">Begin Our Night ✨</button>
+      </div>
+    </div>
+
+    <!-- Gift Love Note Modal -->
+    <div id="modal-gift" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="modal-gift" aria-label="Close">✕</button>
+        <div class="eyebrow" id="gift-eyebrow">Gift Love Note</div>
+        <h2 id="gift-title">Grand Christmas Tree</h2>
+        <p id="gift-note"></p>
+        <button id="btn-gift-event" class="primary-btn gold">Launch Surprise Event ✨</button>
+      </div>
+    </div>
+
+    <!-- Sealed Love Letter Modal -->
+    <div id="modal-letter" class="modal-backdrop hidden">
+      <div class="modal-card letter-card">
+        <button class="modal-close" data-close="modal-letter" aria-label="Close">✕</button>
+        <div class="eyebrow" id="letter-date">Christmas Eve · December 24, 2026</div>
+        <h2 id="letter-title">To My Favorite Person</h2>
+        <div id="letter-body"></div>
+        <div class="letter-sign" id="letter-sign">Always yours, Kabir</div>
+      </div>
+    </div>
+
+    <!-- Polaroid Keepsake Modal -->
+    <div id="modal-polaroid" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="modal-polaroid" aria-label="Close">✕</button>
+        <div class="eyebrow">Polaroid Keepsake</div>
+        <div class="polaroid-frame">
+          <img id="polaroid-img" alt="Polaroid Keepsake" />
+          <div class="polaroid-caption" id="polaroid-caption">Kabir &amp; Aanya · Dec 24, 2026</div>
+        </div>
+        <button id="btn-polaroid-download" class="primary-btn">Download Keepsake PNG</button>
+      </div>
+    </div>
+
+    <!-- Museum Photo Swap Editor Modal -->
+    <div id="modal-photos" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="modal-photos" aria-label="Close">✕</button>
+        <div class="eyebrow">Museum of Us</div>
+        <h2>Swap Gallery Photos</h2>
+        <p>Tap any painting to replace it with a real photo from your phone. Changes update live on the gallery walls.</p>
+        <div id="photo-grid" class="photo-grid"></div>
+      </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="modal-share" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="modal-share" aria-label="Close">✕</button>
+        <div class="eyebrow">Send On Any Social App</div>
+        <h2>Share With Her</h2>
+        <div class="share-tip" id="share-url-tip">
+          This link is customized with both names. Copy it to send on WhatsApp, Instagram, Telegram, or iMessage!
+        </div>
+        <button id="btn-copy-link" class="primary-btn">Copy Shareable Link</button>
+        <button id="btn-native-share" class="secondary-btn">Open Phone Share Sheet</button>
+      </div>
+    </div>
+
+  </body>
+</html>
